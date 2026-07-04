@@ -46,7 +46,14 @@ try {
   const count = await Product.countDocuments();
   if (count === 0) {
     console.log('Product database is empty. Auto-seeding mock products...');
-    await Product.insertMany(mockProducts);
+    const cleanProductsForDb = mockProducts.map(p => {
+      const cleanProduct = { ...p };
+      if (cleanProduct._id && !/^[0-9a-fA-F]{24}$/.test(cleanProduct._id)) {
+        delete cleanProduct._id;
+      }
+      return cleanProduct;
+    });
+    await Product.insertMany(cleanProductsForDb);
     console.log('Product database seeded successfully.');
   }
 

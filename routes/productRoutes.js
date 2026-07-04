@@ -42,7 +42,8 @@ router.get('/', async (req, res) => {
 
       if (products.length === 0 && !q && !category) {
         console.log('DB is empty. Seeding with mock products...');
-        products = await Product.insertMany(mockProducts);
+        const cleanProducts = mockProducts.map(({ _id, ...rest }) => /^[0-9a-fA-F]{24}$/.test(_id) ? { _id, ...rest } : rest);
+        products = await Product.insertMany(cleanProducts);
       } else if (q && products.length === 0) {
         delete query.$text;
         query.title = { $regex: q, $options: 'i' };
@@ -264,7 +265,8 @@ router.post('/seed', async (req, res) => {
     }
 
     await Product.deleteMany({});
-    const seeded = await Product.insertMany(mockProducts);
+    const cleanProducts = mockProducts.map(({ _id, ...rest }) => /^[0-9a-fA-F]{24}$/.test(_id) ? { _id, ...rest } : rest);
+    const seeded = await Product.insertMany(cleanProducts);
     res.json({ message: 'Seeded products successfully!', count: seeded.length });
   } catch (error) {
     res.status(500).json({ message: 'Error seeding database', error: error.message });
